@@ -118,17 +118,25 @@ def main():
     for p in problems:
         print("WARNING:", p)
     OUT.mkdir(exist_ok=True)
-    for old in OUT.glob("facone*.ics"):  # drop feeds of removed/paused series
-        old.unlink()
+    written = {"facone.ics"}
     (OUT / "facone.ics").write_bytes(ics(events, "FACONE Folk Dance Events",
                                          "Folk Arts Center of New England in-person events").encode("utf-8"))
+    # Every series keeps its feed file, even when paused or between seasons, so
+    # anyone subscribed sees its events vanish (and later return) instead of
+    # their app hitting "not found" and freezing on a stale copy.
+    # Only series that are active and have dates are offered on the page.
     feeds = {"all": "facone.ics"}
     for key, s in SERIES.items():
-        mine = [e for e in events if e["series"] == key]
+        mine = [e for e in events if e["series"] == key]  # empty if paused
+        fn = f"facone-{key}.ics"
+        (OUT / fn).write_bytes(ics(mine, f"FACONE: {s['name']}", s["blurb"]).encode("utf-8"))
+        written.add(fn)
         if mine:
-            fn = f"facone-{key}.ics"
-            (OUT / fn).write_bytes(ics(mine, f"FACONE: {s['name']}", s["blurb"]).encode("utf-8"))
             feeds[key] = fn
+    for f in sorted(OUT.glob("*.ics")):
+        if f.name not in written:
+            print(f"WARNING: site/{f.name} is no longer generated. If it was ever online, people may be "
+                  f"subscribed to it: put the series back in SERIES and add it to PAUSED instead.")
     data = {
         "events": events,
         "series": {k: {f: v[f] for f in ("name", "short", "color", "url", "blurb")}
