@@ -5,7 +5,7 @@ An unofficial, one-page calendar of the in-person events run by the
 with subscribable calendar feeds for Google Calendar, Apple Calendar, Outlook and
 any other app that accepts an iCalendar (.ics) URL.
 
-Live at **https://erichaines.com/facone/**
+Live at **https://erichaines.com/facone/**, short link for sharing: **https://bit.ly/faconecal**
 
 FACONE's event information is spread across a dozen pages; this collects it in one
 place and lets people subscribe to everything, or just to the series they attend.
