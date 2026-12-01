@@ -19,7 +19,7 @@ from events import DATES, PAUSED, SERIES, TBA, VENUES
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "site"
 TZ = "America/New_York"
-WEEKDAY = {"thursday": 3, "friday": 4, "party": 5, "waltz": 6, "carlisle": 5, "scandia": 6, "rhythms": 2}
+WEEKDAY = {"thursday": 3, "friday": 4, "party": 5, "waltz": 6, "carlisle": 5, "scandia": 6, "rhythms": 2, "fountain": 1}
 
 
 def eastern_iso(day, hhmm):
@@ -138,14 +138,14 @@ def main():
     # Every series keeps its feed file, even when paused or between seasons, so
     # anyone subscribed sees its events vanish (and later return) instead of
     # their app hitting "not found" and freezing on a stale copy.
-    # Only series that are active and have dates are offered on the page.
+    # Every series that isn't paused is offered in Subscribe, even before it has dates.
     feeds = {"all": "facone.ics"}
     for key, s in SERIES.items():
         mine = [e for e in events if e["series"] == key]  # empty if paused
         fn = f"facone-{key}.ics"
         (OUT / fn).write_bytes(ics(mine, f"FACONE: {s['name']}", s["blurb"]).encode("utf-8"))
         written.add(fn)
-        if mine:
+        if key not in PAUSED:
             feeds[key] = fn
     for f in sorted(OUT.glob("*.ics")):
         if f.name not in written:

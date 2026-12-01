@@ -98,6 +98,16 @@ SERIES = {
         "blurb": "Movement and music from Europe, Asia, Africa and the Americas. All welcome.",
         "price": "$8 members / $10 general / $5 students",
     },
+    "fountain": {
+        "name": "Folk Dancing by the Fountain",
+        "short": "Fountain",
+        "color": "#6c7a1a",
+        "url": BASE + "/programs/outdoor-summer-dances.html",
+        "venue": "copley",
+        "time": ("19:00", "21:00"),
+        "blurb": "Free outdoor summer dances, Tuesday evenings in July and August. New dancers welcome; no partner needed.",
+        "price": "Free (donations appreciated)",
+    },
     "special": {
         "name": "Special Events",
         "short": "Special",
@@ -181,6 +191,9 @@ DATES = {
         {"date": (2026, 11, 4), "start": "19:30", "end": "21:30", "note": "Starts an hour later than usual"},
         (2026, 11, 11), (2026, 11, 18),
     ],
+    # 2027 dates not announced yet. Its feed is already published, so people can
+    # subscribe now and get the dates as soon as they are added here.
+    "fountain": [],
     "special": [
         {"date": (2026, 12, 31), "title": "New Year's Eve Dance Party", "start": "20:30", "end": "00:30",
          "end_date": (2027, 1, 1), "venue": "belmont", "url": BASE + "/programs/new-years-eve-dance.html",
@@ -193,7 +206,9 @@ DATES = {
 }
 
 # Recurring things FACONE has announced without firm dates yet.
-# Shown on the page, but not put in the calendar feeds.
+# Shown on the page, but not put in the calendar feeds. Give an entry a "series" key
+# (a SERIES with no dates yet) to add a "subscribe" link to that series' feed.
+# Remove the entry once its dates are in DATES.
 TBA = [
     {"title": "Victorian Ball", "when": "Late winter 2027 (2026 ball was March 14)", "venue": "berlin",
      "url": BASE + "/programs/victorian-ball.html",
@@ -202,6 +217,6 @@ TBA = [
      "url": BASE + "/programs/mostly-waltz-weekend.html",
      "note": "Weekend of waltz workshops; 2026 featured Susan de Guardiola."},
     {"title": "Folk Dancing by the Fountain", "when": "Tuesdays in July & August 2027, 7–9pm", "venue": "copley",
-     "url": BASE + "/programs/outdoor-summer-dances.html",
+     "url": BASE + "/programs/outdoor-summer-dances.html", "series": "fountain",
      "note": "Free outdoor summer dance series, now in its 57th year."},
 ]

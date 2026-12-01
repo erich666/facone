@@ -48,6 +48,12 @@ with no events in it, so subscribers' copies empty out and refill if the series 
 Dates with no firm schedule yet go in the `TBA` list: they appear on the page under
 "Dates to be announced" but not in the feeds.
 
+A series that hasn't announced its dates yet (Folk Dancing by the Fountain, for now) can
+still be added to `SERIES` with an empty list in `DATES`. Its feed is published and offered
+under Subscribe straight away, so people can subscribe early; give its `TBA` entry a
+`"series"` key to add a "Subscribe now" link there. When the dates are announced, add them
+to `DATES` and remove the `TBA` entry: subscribers get them automatically.
+
 ## Noticing FACONE changes
 
 The dates can't sensibly be read from FACONE's pages automatically: they are typed by hand,

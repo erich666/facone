@@ -282,8 +282,12 @@ render();
 
 $("tba").innerHTML = DATA.tba.map(t => `<article class="event"><div>
   <h3>${esc(t.title)}</h3><div class="meta">${esc(t.when)} · ${esc(t.venue)}</div>
-  <p class="note">${esc(t.note)}</p><div class="links"><a href="${esc(t.url)}" target="_blank" rel="noopener">Details on facone.org</a></div>
+  <p class="note">${esc(t.note)}</p><div class="links"><a href="${esc(t.url)}" target="_blank" rel="noopener">Details on facone.org</a>
+  ${t.series && DATA.feeds[t.series] ? `<a href="#subscribe" data-feed="${esc(DATA.feeds[t.series])}">Subscribe now to get the dates when they’re announced</a>` : ""}</div>
   </div></article>`).join("");
+document.querySelectorAll("a[data-feed]").forEach(a => a.addEventListener("click", () => {
+  feedSel.value = a.dataset.feed; updateFeed();
+}));
 $("updated").textContent = parseDate(DATA.updated).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 </script>
 </body>
