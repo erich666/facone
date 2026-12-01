@@ -75,11 +75,19 @@ def main():
     ok = len(texts)
     # Lines on more than half the pages are the site's menus and footer, not event
     # details; leaving them out stops one menu edit from flagging every page.
-    count = {}
-    for text in texts.values():
-        for line in set(text.splitlines()):
-            count[line] = count.get(line, 0) + 1
-    common = {line for line, n in count.items() if n > ok / 2} if ok >= 4 else set()
+    # That list is worked out only on days when every page loads, and saved in
+    # watch/_common.txt: counting with a page missing would shift which lines are
+    # "common" and make unchanged pages look changed.
+    common_file = SNAP / "_common.txt"
+    if not failed or not common_file.exists():
+        count = {}
+        for text in texts.values():
+            for line in set(text.splitlines()):
+                count[line] = count.get(line, 0) + 1
+        common = {line for line, n in count.items() if n > ok / 2} if ok >= 4 else set()
+        common_file.write_text("".join(l + "\n" for l in sorted(common)), encoding="utf-8", newline="\n")
+    else:
+        common = set(common_file.read_text(encoding="utf-8").splitlines())
     for url, text in texts.items():
         text = "".join(line + "\n" for line in text.splitlines() if line not in common)
         path = SNAP / f"{slug(url)}.txt"
