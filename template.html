@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FACONE Events Calendar</title>
+<style>
+  :root {
+    --ink: #2b2420; --muted: #6f655d; --paper: #fbf7f0; --card: #fff; --line: #e7ddd0;
+    --accent: #9c3d26; --accent-ink: #fff; --soft: #f3ebdf;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+  a { color: var(--accent); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 40px 0 8px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 2.3rem; line-height: 1.15; margin: 0 0 6px; }
+  .lede { color: var(--muted); margin: 0; max-width: 60ch; }
+  h2 { font-family: Georgia, serif; font-size: 1.45rem; margin: 36px 0 12px; }
+
+  /* Subscribe */
+  .subscribe { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin-top: 26px; }
+  .subscribe h2 { margin-top: 0; }
+  .sub-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+  label.pick { font-weight: 600; }
+  select { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 100%; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--line);
+         background: var(--soft); color: var(--ink); text-decoration: none; font-weight: 600; font-size: .95rem; cursor: pointer; font-family: inherit; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .feed-url { display: flex; gap: 8px; margin-top: 4px; }
+  .feed-url input { flex: 1; min-width: 0; font: .9rem ui-monospace, Consolas, monospace; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+  .hint { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+  .warn { background: #fff4d6; border: 1px solid #ecd48a; border-radius: 8px; padding: 8px 12px; font-size: .9rem; margin-top: 12px; display: none; }
+  details.how { margin-top: 10px; font-size: .92rem; }
+  details.how summary { cursor: pointer; color: var(--muted); }
+  details.how ul { margin: 6px 0 0; padding-left: 20px; }
+
+  /* Filters */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 12px 5px 9px; font: inherit; font-size: .88rem;
+          cursor: pointer; display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
+  .chip .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .chip[aria-pressed="false"] { opacity: .45; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .toggle { font-size: .9rem; color: var(--muted); }
+
+  /* Events */
+  .month { font-family: Georgia, serif; font-size: 1.1rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 28px 0 10px; }
+  .event { display: grid; grid-template-columns: 64px 1fr; gap: 14px; background: var(--card); border: 1px solid var(--line);
+           border-left: 5px solid var(--c); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .event.past { opacity: .55; }
+  .date { text-align: center; line-height: 1.1; }
+  .date .dow { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .date .day { font-size: 1.7rem; font-weight: 700; font-family: Georgia, serif; }
+  .date .mon { font-size: .8rem; color: var(--muted); }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--c); }
+  .event h3 { margin: 1px 0 2px; font-size: 1.07rem; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  .note { margin: 4px 0 0; font-size: .93rem; }
+  .links { margin-top: 6px; font-size: .85rem; display: flex; gap: 14px; flex-wrap: wrap; }
+  .empty { color: var(--muted); font-style: italic; }
+  .tba .event { --c: #a79a8c; grid-template-columns: 1fr; }
+
+  footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); margin-top: 40px; padding: 18px 0 40px; }
+  @media (max-width: 520px) { h1 { font-size: 1.8rem; } .event { grid-template-columns: 50px 1fr; gap: 10px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Folk Arts Center of New England<br>Events Calendar</h1>
+    <p class="lede">Every in-person FACONE dance series and special event on one page, and in your own calendar app.</p>
+  </header>
+
+  <section class="subscribe" id="subscribe">
+    <h2>Subscribe</h2>
+    <p class="lede" style="margin:0">Subscribing adds a live calendar that updates itself when the schedule changes. Pick everything, or just the series you go to.</p>
+    <div class="sub-row">
+      <label class="pick" for="feed">Calendar:</label>
+      <select id="feed"></select>
+    </div>
+    <div class="sub-row" id="sub-buttons">
+      <a class="btn primary" id="b-google" target="_blank" rel="noopener">Google Calendar</a>
+      <a class="btn" id="b-apple">Apple Calendar</a>
+      <a class="btn" id="b-outlook" target="_blank" rel="noopener">Outlook.com</a>
+      <a class="btn" id="b-o365" target="_blank" rel="noopener">Outlook (work/school)</a>
+      <a class="btn" id="b-download" download>Download .ics</a>
+    </div>
+    <div class="feed-url">
+      <input id="feed-url" readonly aria-label="Calendar feed URL">
+      <button class="btn" id="copy" type="button">Copy link</button>
+    </div>
+    <p class="hint">Any other calendar app: paste that link where it says “subscribe”, “add by URL” or “from internet”.</p>
+    <details class="how"><summary>Step-by-step help</summary>
+      <ul>
+        <li><b>Google:</b> the button opens Google Calendar and asks to add it. On a phone, do this once on a computer; it then shows on every device. Google refreshes subscribed calendars every 12–24 hours.</li>
+        <li><b>iPhone, iPad, Mac:</b> tap Apple Calendar and confirm. Or Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar, and paste the link.</li>
+        <li><b>Outlook desktop:</b> Add Calendar → From Internet, paste the link.</li>
+        <li><b>Download .ics</b> imports a one-time copy that will <i>not</i> update. Subscribe instead if you can.</li>
+      </ul>
+    </details>
+    <div class="warn" id="local-warn">This page is being viewed from a file on your computer, so the subscribe buttons can’t work yet. Once it’s on a website, they will.</div>
+  </section>
+
+  <h2 id="upcoming">Events</h2>
+  <div class="toolbar">
+    <div class="filters" id="filters"></div>
+    <label class="toggle"><input type="checkbox" id="show-past"> Show past events</label>
+  </div>
+  <div id="list"></div>
+
+  <section class="tba">
+    <h2>Dates to be announced</h2>
+    <div id="tba"></div>
+  </section>
+
+  <footer>
+    <p>An unofficial community calendar compiled from <a href="https://www.facone.org/programs-in-person-events.html">facone.org</a>. Schedules change; cancellations (weather, illness) are posted on each event’s page, so check there before you go. Last updated <span id="updated"></span>.</p>
+  </footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const S = DATA.series;
+const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+const on = new Set(Object.keys(S));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function parseDate(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }
+function fmtTime(t) {
+  let [h, m] = t.split(":").map(Number);
+  if (h === 23 && m === 59) return "midnight";
+  const ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12;
+  return m ? `${h}:${String(m).padStart(2, "0")}${ap}` : `${h}${ap}`;
+}
+function gcalLink(e) {
+  const stamp = (d, t) => d.replace(/-/g, "") + "T" + t.replace(":", "") + "00";
+  const p = new URLSearchParams({ action: "TEMPLATE", text: e.title, ctz: "America/New_York",
+    dates: stamp(e.date, e.start) + "/" + stamp(e.end_date, e.end), location: e.venue,
+    details: [e.note, e.price && "Admission: " + e.price, e.url].filter(Boolean).join("\n") });
+  return "https://calendar.google.com/calendar/render?" + p;
+}
+
+/* ---- Subscribe ---- */
+const feedSel = $("feed");
+for (const [k, file] of Object.entries(DATA.feeds)) {
+  const o = document.createElement("option");
+  o.value = file; o.textContent = k === "all" ? "All FACONE events" : S[k].name;
+  feedSel.append(o);
+}
+const isWeb = location.protocol.startsWith("http");
+if (!isWeb) $("local-warn").style.display = "block";
+function updateFeed() {
+  const file = feedSel.value;
+  const https = new URL(file, location.href).href;
+  const webcal = https.replace(/^https?:/, "webcal:");
+  const name = feedSel.selectedOptions[0].textContent;
+  $("feed-url").value = https;
+  $("b-download").href = file;
+  $("b-apple").href = webcal;
+  $("b-google").href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcal);
+  const ms = new URLSearchParams({ url: https, name: "FACONE: " + name });
+  $("b-outlook").href = "https://outlook.live.com/calendar/0/addfromweb?" + ms;
+  $("b-o365").href = "https://outlook.office.com/calendar/0/addfromweb?" + ms;
+}
+feedSel.onchange = updateFeed; updateFeed();
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("feed-url").value); }
+  catch { $("feed-url").select(); document.execCommand("copy"); }
+  $("copy").textContent = "Copied!"; setTimeout(() => $("copy").textContent = "Copy link", 1500);
+};
+
+/* ---- Filters ---- */
+for (const [k, s] of Object.entries(S)) {
+  if (!DATA.events.some(e => e.series === k)) continue;
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", "true");
+  b.innerHTML = `<span class="dot" style="background:${s.color}"></span>${esc(s.short)}`;
+  b.title = s.name;
+  b.onclick = ev => {
+    if (ev.altKey || ev.metaKey || (on.size === Object.keys(S).length)) { on.clear(); on.add(k); }
+    else if (on.has(k)) { on.delete(k); if (!on.size) Object.keys(S).forEach(x => on.add(x)); }
+    else on.add(k);
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", on.has(c.dataset.k)));
+    render();
+  };
+  b.dataset.k = k;
+  $("filters").append(b);
+}
+$("show-past").onchange = render;
+
+/* ---- List ---- */
+function card(e) {
+  const s = S[e.series], d = parseDate(e.date), past = e.end_date < today;
+  const time = `${fmtTime(e.start)}–${fmtTime(e.end)}`;
+  return `<article class="event${past ? " past" : ""}" style="--c:${s.color}">
+    <div class="date"><div class="dow">${d.toLocaleDateString("en-US", { weekday: "short" })}</div>
+      <div class="day">${d.getDate()}</div><div class="mon">${d.toLocaleDateString("en-US", { month: "short" })}</div></div>
+    <div><span class="tag">${esc(s.short)}</span>
+      <h3>${esc(e.title)}</h3>
+      <div class="meta">${time} · ${esc(e.venue)}</div>
+      ${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}
+      <div class="links"><a href="${esc(e.url)}" target="_blank" rel="noopener">Details on facone.org</a>
+        <a href="${esc(gcalLink(e))}" target="_blank" rel="noopener">+ Add this one to Google Calendar</a>
+        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.venue)}" target="_blank" rel="noopener">Map</a></div>
+    </div></article>`;
+}
+function render() {
+  const showPast = $("show-past").checked;
+  const evs = DATA.events.filter(e => on.has(e.series) && (showPast || e.end_date >= today));
+  let html = "", month = "";
+  for (const e of evs) {
+    const m = parseDate(e.date).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    if (m !== month) { html += `<div class="month">${m}</div>`; month = m; }
+    html += card(e);
+  }
+  $("list").innerHTML = html || `<p class="empty">No upcoming events for this selection. FACONE usually posts the next season’s dates over the summer.</p>`;
+}
+render();
+
+$("tba").innerHTML = DATA.tba.map(t => `<article class="event"><div>
+  <h3>${esc(t.title)}</h3><div class="meta">${esc(t.when)} · ${esc(t.venue)}</div>
+  <p class="note">${esc(t.note)}</p><div class="links"><a href="${esc(t.url)}" target="_blank" rel="noopener">Details on facone.org</a></div>
+  </div></article>`).join("");
+$("updated").textContent = parseDate(DATA.updated).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+</script>
+</body>
+</html>

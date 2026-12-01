@@ -1,0 +1,57 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//FACONE community calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:FACONE: Special Events
+X-WR-CALDESC:Annual events: New Year's Eve\, Balkan Music Night\, Victorian
+  Ball and more.
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VTIMEZONE
+TZID:America/New_York
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:EDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:EST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:special-2026-12-31@facone-calendar
+DTSTAMP:20261201T164022Z
+DTSTART;TZID=America/New_York:20261231T203000
+DTEND;TZID=America/New_York:20270101T003000
+SUMMARY:New Year's Eve Dance Party
+LOCATION:365 Belmont Street\, Belmont\, MA
+DESCRIPTION:International folk dancing with the Pinewoods Band\, midnight t
+ oast\; also livestreamed\nAdmission: $25 members / $30 general / $20 young
+  person\; online via the FAC Music Shop\nDetails: https://www.facone.org/p
+ rograms/new-years-eve-dance.html
+URL:https://www.facone.org/programs/new-years-eve-dance.html
+CATEGORIES:Special Events
+END:VEVENT
+BEGIN:VEVENT
+UID:special-2027-03-20@facone-calendar
+DTSTAMP:20261201T164022Z
+DTSTART;TZID=America/New_York:20270320T183000
+DTEND;TZID=America/New_York:20270320T235900
+SUMMARY:Balkan Music Night (38th)
+LOCATION:Dormition of the Virgin Mary Greek Orthodox Church\, 29 Central St
+ reet\, Somerville\, MA
+DESCRIPTION:Annual feast of Balkan music and dance at a new venue. Performe
+ rs\, schedule and tickets TBA.\nDetails: https://www.facone.org/balkan-mus
+ ic-night/
+URL:https://www.facone.org/balkan-music-night/
+CATEGORIES:Special Events
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,68 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//FACONE community calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:FACONE: Scandia Boston
+X-WR-CALDESC:Swedish and Norwegian couple turning dances: workshop\, then o
+ pen dancing to live music.
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VTIMEZONE
+TZID:America/New_York
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:EDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:EST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:scandia-2026-10-25@facone-calendar
+DTSTAMP:20261201T164022Z
+DTSTART;TZID=America/New_York:20261025T153000
+DTEND;TZID=America/New_York:20261025T183000
+SUMMARY:Scandia Boston
+LOCATION:Church of Our Saviour\, Arlington\, MA
+DESCRIPTION:Teaching: Morty Isaacson & Laura Stern. Music: Brian Wilson\, M
+ arilyn Butler & Sammy Wetstein\nAdmission: $15 / $13 members / $7 students
+ \nDetails: https://www.facone.org/programs/scandinavian-sundays-dance.html
+URL:https://www.facone.org/programs/scandinavian-sundays-dance.html
+CATEGORIES:Scandia Boston
+END:VEVENT
+BEGIN:VEVENT
+UID:scandia-2026-11-08@facone-calendar
+DTSTAMP:20261201T164022Z
+DTSTART;TZID=America/New_York:20261108T153000
+DTEND;TZID=America/New_York:20261108T183000
+SUMMARY:Scandia Boston
+LOCATION:Church of Our Saviour\, Arlington\, MA
+DESCRIPTION:Teaching: Tom Roby & Laura Stern. Music: Brian Wilson\, Marilyn
+  Butler & Sammy Wetstein\nAdmission: $15 / $13 members / $7 students\nDeta
+ ils: https://www.facone.org/programs/scandinavian-sundays-dance.html
+URL:https://www.facone.org/programs/scandinavian-sundays-dance.html
+CATEGORIES:Scandia Boston
+END:VEVENT
+BEGIN:VEVENT
+UID:scandia-2026-12-13@facone-calendar
+DTSTAMP:20261201T164022Z
+DTSTART;TZID=America/New_York:20261213T140000
+DTEND;TZID=America/New_York:20261213T170000
+SUMMARY:Scandia Boston
+LOCATION:St. John's Episcopal Church\, 74 Pleasant Street\, Arlington\, MA
+DESCRIPTION:Teaching: Tom Roby & Laura Stern. Music: Brian Wilson\, lydia i
+ evins\nAdmission: $15 / $13 members / $7 students\nDetails: https://www.fa
+ cone.org/programs/scandinavian-sundays-dance.html
+URL:https://www.facone.org/programs/scandinavian-sundays-dance.html
+CATEGORIES:Scandia Boston
+END:VEVENT
+END:VCALENDAR
