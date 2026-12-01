@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write            # for the keepalive step below
 
 concurrency:
   group: watch
@@ -48,3 +49,11 @@ jobs:
             gh issue create --label facone-changed \
               --title "FACONE event pages changed: check events.py" --body-file watch-report.md
           fi
+      # GitHub turns off scheduled workflows in a repository with no activity for
+      # 60 days. Re-enabling this workflow on every run restarts that count, so the
+      # daily check keeps going through quiet months without any dummy commits.
+      - name: Keep this daily check enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/watch.yml/enable"

@@ -69,6 +69,12 @@ To check right away, use **Run workflow** under *Watch FACONE pages* on the Acti
 or run `python watch.py` locally. The pages checked are the series, special-event and TBA
 URLs in `events.py`, so a new series' page is watched once you add it there.
 
+GitHub turns off scheduled workflows in a public repository after 60 days with no activity,
+and e-mails the owner first. To prevent that, each daily run re-enables its own workflow,
+which restarts the count. If the check ever stops anyway (no runs listed for *Watch FACONE
+pages* on the Actions tab), open that workflow there and click **Enable workflow**, or push
+any commit. The publishing workflow runs on every push, so the site itself is never affected.
+
 ## Hosting
 
 GitHub Pages hosts it (Settings → Pages → Source: GitHub Actions). Any other static web
