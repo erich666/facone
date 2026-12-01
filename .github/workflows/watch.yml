@@ -1,0 +1,50 @@
+# Check FACONE's event pages once a day. When one changes, save its new text in
+# watch/ and open an issue (or comment on the open one) showing what changed,
+# so someone can update events.py. GitHub e-mails the repository's watchers.
+name: Watch FACONE pages
+
+on:
+  schedule:
+    - cron: "23 11 * * *"   # daily, about 6-7am Boston time (cron is in UTC)
+  workflow_dispatch:        # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare FACONE pages with saved copies
+        run: python watch.py
+      - name: Save new copies
+        run: |
+          git add watch
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "FACONE pages changed: save new copies"
+          git push
+      - name: Open or update the issue
+        if: hashFiles('watch-report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create facone-changed --color d93f0b \
+            --description "A FACONE event page changed" 2>/dev/null || true
+          num=$(gh issue list --label facone-changed --state open --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body-file watch-report.md
+          else
+            gh issue create --label facone-changed \
+              --title "FACONE event pages changed: check events.py" --body-file watch-report.md
+          fi

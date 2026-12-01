@@ -19,6 +19,7 @@ place and lets people subscribe to everything, or just to the series they attend
 | `template.html` | The page's HTML, CSS and JavaScript. |
 | `build.py` | Reads `events.py`, writes `site/`. |
 | `.github/workflows/publish.yml` | Runs `build.py` and publishes `site/` to GitHub Pages on every push to `main`. |
+| `watch.py`, `.github/workflows/watch.yml`, `watch/` | Daily check of FACONE's pages; see below. |
 | `site/` | The generated website (not stored in git): `index.html`, `facone.ics` (all events), and `facone-<series>.ics` (one feed per series). |
 
 ## Updating
@@ -45,6 +46,21 @@ with no events in it, so subscribers' copies empty out and refill if the series 
 
 Dates with no firm schedule yet go in the `TBA` list: they appear on the page under
 "Dates to be announced" but not in the feeds.
+
+## Noticing FACONE changes
+
+The dates can't sensibly be read from FACONE's pages automatically: they are typed by hand,
+in a different layout on each page, with old dates hidden in the page code. Instead, a
+GitHub workflow checks every FACONE page this calendar uses once a day (about 6–7am
+Boston time). It compares each page's visible text with the copy saved in `watch/`. When
+something changed, it saves the new copy and opens an issue labelled `facone-changed`
+showing the lines that changed, or adds a comment if that issue is already open.
+GitHub e-mails you about it.
+
+Then update `events.py` to match (or decide nothing needs changing) and close the issue.
+To check right away, use **Run workflow** under *Watch FACONE pages* on the Actions tab,
+or run `python watch.py` locally. The pages checked are the series, special-event and TBA
+URLs in `events.py`, so a new series' page is watched once you add it there.
 
 ## Hosting
 
