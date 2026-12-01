@@ -22,6 +22,17 @@ TZ = "America/New_York"
 WEEKDAY = {"thursday": 3, "friday": 4, "party": 5, "waltz": 6, "carlisle": 5, "scandia": 6, "rhythms": 2}
 
 
+def eastern_iso(day, hhmm):
+    """'2026-12-04T20:00:00-05:00': local Boston time with its UTC offset.
+    US rule: daylight time from the 2nd Sunday of March to the 1st Sunday of November."""
+    d = dt.date.fromisoformat(day)
+    def nth_sunday(month, n):
+        first = dt.date(d.year, month, 1)
+        return first + dt.timedelta(days=(6 - first.weekday()) % 7 + 7 * (n - 1))
+    dst = nth_sunday(3, 2) <= d < nth_sunday(11, 1)
+    return f"{day}T{hhmm}:00{'-04:00' if dst else '-05:00'}"
+
+
 def expand():
     events, problems = [], []
     for key, entries in DATES.items():
@@ -50,6 +61,9 @@ def expand():
                 "price": e.get("price", s["price"]),
                 "url": e.get("url", s["url"]),
             })
+    for e in events:  # for the per-event "+ Add to calendar" links
+        e["start_iso"] = eastern_iso(e["date"], e["start"])
+        e["end_iso"] = eastern_iso(e["end_date"], e["end"])
     events.sort(key=lambda x: (x["date"], x["start"]))
     return events, problems
 

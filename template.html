@@ -60,6 +60,13 @@
   .note { margin: 4px 0 0; font-size: .93rem; }
   .links { margin-top: 6px; font-size: .85rem; display: flex; gap: 14px; flex-wrap: wrap; }
   .empty { color: var(--muted); font-style: italic; }
+  button.cal { font: inherit; font-size: .85rem; color: var(--accent); background: none; border: 0; padding: 0;
+               text-decoration: underline; cursor: pointer; }
+  #calmenu { position: absolute; z-index: 5; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+             box-shadow: 0 4px 14px rgba(0,0,0,.15); padding: 5px 0; font-size: .92rem; width: 280px; }
+  #calmenu a { display: block; padding: 6px 14px; color: var(--ink); text-decoration: none; }
+  #calmenu a:hover { background: var(--soft); }
+  #calmenu .note { padding: 6px 14px 2px; color: var(--muted); font-size: .78rem; border-top: 1px solid var(--line); margin-top: 4px; }
   .tba .event { --c: #a79a8c; grid-template-columns: 1fr; }
 
   footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); margin-top: 40px; padding: 18px 0 40px; }
@@ -137,13 +144,64 @@ function fmtTime(t) {
   const ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12;
   return m ? `${h}:${String(m).padStart(2, "0")}${ap}` : `${h}${ap}`;
 }
-function gcalLink(e) {
-  const stamp = (d, t) => d.replace(/-/g, "") + "T" + t.replace(":", "") + "00";
-  const p = new URLSearchParams({ action: "TEMPLATE", text: e.title, ctz: "America/New_York",
-    dates: stamp(e.date, e.start) + "/" + stamp(e.end_date, e.end), location: e.venue,
-    details: [e.note, e.price && "Admission: " + e.price, e.url].filter(Boolean).join("\n") });
-  return "https://calendar.google.com/calendar/render?" + p;
+/* ---- "+ Add to calendar": one event into Google, Outlook, Yahoo, or an .ics file ---- */
+const byId = Object.fromEntries(DATA.events.map(e => [e.id, e]));
+const compact = s => s.replace(/[-:]/g, "");
+const localStamp = iso => compact(iso.slice(0, 19));                       // 20261204T200000
+const utcStamp = iso => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const calBody = e => [e.note, e.price && "Admission: " + e.price, "Details: " + e.url,
+  "From the FACONE Events Calendar, " + location.href.split("#")[0]].filter(Boolean).join("\n\n");
+function calLinks(e) {
+  const q = o => Object.entries(o).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
+  const g = { action: "TEMPLATE", text: e.title, location: e.venue, details: calBody(e),
+    dates: localStamp(e.start_iso) + "/" + localStamp(e.end_iso), ctz: "America/New_York" };
+  const ms = { path: "/calendar/action/compose", rru: "addevent", subject: e.title, location: e.venue,
+    body: calBody(e), startdt: e.start_iso, enddt: e.end_iso };
+  const y = { v: 60, title: e.title, in_loc: e.venue, desc: calBody(e),
+    st: utcStamp(e.start_iso), et: utcStamp(e.end_iso) };
+  return [["Google Calendar", "https://calendar.google.com/calendar/render?" + q(g)],
+          ["Outlook.com", "https://outlook.live.com/calendar/0/deeplink/compose?" + q(ms)],
+          ["Outlook / Microsoft 365 (work, school)", "https://outlook.office.com/calendar/0/deeplink/compose?" + q(ms)],
+          ["Yahoo Calendar", "https://calendar.yahoo.com/?" + q(y)]];
 }
+function calIcs(e) {
+  const x = s => s.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FACONE community calendar//EN", "BEGIN:VEVENT",
+    "UID:" + e.id + "-added@facone-calendar", "DTSTAMP:" + utcStamp(new Date().toISOString()),
+    "DTSTART:" + utcStamp(e.start_iso), "DTEND:" + utcStamp(e.end_iso),
+    "SUMMARY:" + x(e.title), "LOCATION:" + x(e.venue), "DESCRIPTION:" + x(calBody(e)),
+    "URL:" + e.url, "END:VEVENT", "END:VCALENDAR"].join("\r\n") + "\r\n";
+}
+const calMenu = document.createElement("div");
+calMenu.id = "calmenu"; calMenu.hidden = true; calMenu.setAttribute("role", "menu");
+document.body.appendChild(calMenu);
+document.addEventListener("click", ev => {
+  const btn = ev.target.closest("button.cal");
+  if (!btn) { if (!calMenu.contains(ev.target)) calMenu.hidden = true; return; }
+  if (!calMenu.hidden && calMenu.owner === btn) { calMenu.hidden = true; return; }
+  const e = byId[btn.dataset.id];
+  calMenu.textContent = "";
+  const add = (text, href, file) => {
+    const a = document.createElement("a");
+    a.textContent = text; a.href = href; a.setAttribute("role", "menuitem");
+    if (file) a.download = file; else { a.target = "_blank"; a.rel = "noopener"; }
+    a.addEventListener("click", () => setTimeout(() => calMenu.hidden = true, 0));
+    calMenu.appendChild(a);
+  };
+  for (const [text, href] of calLinks(e)) add(text, href);
+  add("Apple Calendar / other (.ics file)",
+      URL.createObjectURL(new Blob([calIcs(e)], { type: "text/calendar" })),
+      (e.title.replace(/[^\w\- ]+/g, "").trim().slice(0, 50) || "event") + " " + e.date + ".ics");
+  const n = document.createElement("div");
+  n.className = "note";
+  n.textContent = "Adds just this one event. To get every date, and later changes, use Subscribe above.";
+  calMenu.appendChild(n);
+  const r = btn.getBoundingClientRect();
+  calMenu.style.left = (scrollX + Math.max(4, Math.min(r.left, innerWidth - 290))) + "px";
+  calMenu.style.top = (scrollY + r.bottom + 4) + "px";
+  calMenu.hidden = false; calMenu.owner = btn;
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") calMenu.hidden = true; });
 
 /* ---- Subscribe ---- */
 const feedSel = $("feed");
@@ -205,7 +263,7 @@ function card(e) {
       <div class="meta">${time} · ${esc(e.venue)}</div>
       ${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}
       <div class="links"><a href="${esc(e.url)}" target="_blank" rel="noopener">Details on facone.org</a>
-        <a href="${esc(gcalLink(e))}" target="_blank" rel="noopener">+ Add this one to Google Calendar</a>
+        <button type="button" class="cal" data-id="${esc(e.id)}" aria-haspopup="true">+ Add to calendar</button>
         <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.venue)}" target="_blank" rel="noopener">Map</a></div>
     </div></article>`;
 }

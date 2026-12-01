@@ -5,7 +5,8 @@ An unofficial, one-page calendar of the in-person events run by the
 with subscribable calendar feeds for Google Calendar, Apple Calendar, Outlook and
 any other app that accepts an iCalendar (.ics) URL.
 
-Live at **https://erichaines.com/facone/**, short link for sharing: **https://bit.ly/faconecal**
+Live at **https://erich666.github.io/facone/**, short link for sharing: **https://bit.ly/faconecal**
+(the original address, https://erichaines.com/facone/, redirects there).
 
 FACONE's event information is spread across a dozen pages; this collects it in one
 place and lets people subscribe to everything, or just to the series they attend.
@@ -17,13 +18,17 @@ place and lets people subscribe to everything, or just to the series they attend
 | `events.py` | **All the event data.** The only file to edit when the schedule changes. |
 | `template.html` | The page's HTML, CSS and JavaScript. |
 | `build.py` | Reads `events.py`, writes `site/`. |
-| `site/` | The generated website: `index.html`, `facone.ics` (all events), and `facone-<series>.ics` (one feed per series). |
+| `.github/workflows/publish.yml` | Runs `build.py` and publishes `site/` to GitHub Pages on every push to `main`. |
+| `site/` | The generated website (not stored in git): `index.html`, `facone.ics` (all events), and `facone-<series>.ics` (one feed per series). |
 
 ## Updating
 
 1. Edit `events.py` (dates, notes, venues, prices). Instructions are at the top of the file.
 2. Run `python build.py` (Python 3, no extra packages). It warns if a date falls on the wrong weekday for its series.
-3. Upload the contents of `site/` to the web server.
+3. Open `site/index.html` to check it, then commit and push. GitHub Actions rebuilds and
+   publishes the site in a minute or two (progress is on the repository's Actions tab).
+
+You can also edit `events.py` right on github.com: committing the edit publishes it.
 
 Subscribed calendars pick up changes on their own: each app re-downloads the feed
 periodically (Google roughly every 8–24 hours, Apple and Outlook per their own settings).
@@ -43,9 +48,18 @@ Dates with no firm schedule yet go in the `TBA` list: they appear on the page un
 
 ## Hosting
 
-Any static web host works. The page works out the feed URLs from wherever it is served,
-so nothing needs configuring. The server should send `.ics` files as `text/calendar`
-(most do by default).
+GitHub Pages hosts it (Settings → Pages → Source: GitHub Actions). Any other static web
+host also works: upload the contents of `site/`. The page works out the feed URLs from
+wherever it is served, so nothing needs configuring. The server should send `.ics` files
+as `text/calendar` (most do by default).
+
+The site first lived at erichaines.com/facone/. An Apache `.htaccess` file in that folder
+sends everything there, feeds included, to the new address so existing subscriptions keep
+working:
+
+```
+RedirectMatch 301 ^/facone/(.*)$ https://erich666.github.io/facone/$1
+```
 
 ## License
 
