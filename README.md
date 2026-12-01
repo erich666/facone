@@ -5,8 +5,9 @@ An unofficial, one-page calendar of the in-person events run by the
 with subscribable calendar feeds for Google Calendar, Apple Calendar, Outlook and
 any other app that accepts an iCalendar (.ics) URL.
 
-Live at **https://erich666.github.io/facone/**, short link for sharing: **https://bit.ly/faconecal**
-(the original address, https://erichaines.com/facone/, redirects there).
+Live at **https://erich666.github.io/facone/**, short link for sharing: **https://bit.ly/calfacone**
+(the original address, https://erichaines.com/facone/, and the old short link
+https://bit.ly/faconecal, which points to it, both redirect there).
 
 FACONE's event information is spread across a dozen pages; this collects it in one
 place and lets people subscribe to everything, or just to the series they attend.
@@ -69,13 +70,9 @@ host also works: upload the contents of `site/`. The page works out the feed URL
 wherever it is served, so nothing needs configuring. The server should send `.ics` files
 as `text/calendar` (most do by default).
 
-The site first lived at erichaines.com/facone/. An Apache `.htaccess` file in that folder
-sends everything there, feeds included, to the new address so existing subscriptions keep
-working:
-
-```
-RedirectMatch 301 ^/facone/(.*)$ https://erich666.github.io/facone/$1
-```
+The site first lived at erichaines.com/facone/. The `.htaccess` file here, uploaded to that
+folder on the (Apache) web server, permanently redirects everything there, feeds included, to
+the new address so existing subscriptions keep working. It is not part of the GitHub site.
 
 ## License
 

@@ -1,0 +1,5 @@
+# Upload to erichaines.com/facone/ (the old site files there are no longer needed).
+# The FACONE calendar moved to GitHub Pages. Permanently redirect the page and
+# every calendar feed, so anyone subscribed at the old address keeps getting updates:
+#   erichaines.com/facone/facone.ics -> erich666.github.io/facone/facone.ics
+RedirectMatch 301 ^/facone(/.*)?$ https://erich666.github.io/facone$1
