@@ -71,12 +71,11 @@
   .event:target { box-shadow: 0 0 0 3px var(--accent); }
 
   /* Map */
-  .tools-right { display: flex; align-items: center; gap: 14px; }
-  #mapbtn { padding: 5px 12px; font-size: .88rem; }
+  .maprow { margin: 14px 0 4px; }
+  #mapbtn { padding: 10px 20px; font-size: 1.02rem; border: 2px solid var(--accent); color: var(--accent); background: var(--card); }
+  #mapbtn:hover { background: var(--soft); }
   #mapbox { margin: 10px 0 4px; }
   #mapbox[hidden] { display: none; }
-  .views { display: flex; gap: 8px; margin-bottom: 6px; }
-  .views button { padding: 4px 10px; font-size: .82rem; font-weight: 500; }
   #map { height: 24rem; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
   .mapnote { color: var(--muted); font-size: .8rem; margin: 4px 0 0; }
   .leaflet-popup-content { font: 13px/1.4 system-ui, sans-serif; }
@@ -128,14 +127,10 @@
   <p class="hint" style="margin:-4px 0 10px">Click a series below to show only its events, then click others to add or remove them.</p>
   <div class="toolbar">
     <div class="filters" id="filters"></div>
-    <div class="tools-right">
-      <label class="toggle"><input type="checkbox" id="show-past"> Show past events</label>
-      <button type="button" class="btn" id="mapbtn" aria-expanded="false" aria-controls="mapbox">Show map</button>
-    </div>
+    <label class="toggle"><input type="checkbox" id="show-past"> Show past events</label>
   </div>
+  <div class="maprow"><button type="button" class="btn" id="mapbtn" aria-expanded="false" aria-controls="mapbox">Show map</button></div>
   <div id="mapbox" hidden>
-    <div class="views"><button type="button" class="btn" id="vBoston">Boston area</button>
-      <button type="button" class="btn" id="vAll">Everything</button></div>
     <div id="map"></div>
     <p class="mapnote">One dot per venue; bigger dots have more events, and a dot takes a series’ color when only that series meets there. Click a dot to see its events. The series buttons and “Show past events” filter the map too.</p>
   </div>
@@ -360,8 +355,6 @@ $("mapbtn").onclick = () => {
   js.onerror = () => { $("map").textContent = "Sorry, the map could not be loaded."; };
   document.head.appendChild(js);
 };
-$("vAll").onclick = () => drawMap(true);
-$("vBoston").onclick = () => { if (map) map.fitBounds([[42.32, -71.40], [42.54, -71.04]]); };
 render();
 
 $("tba").innerHTML = DATA.tba.map(t => `<article class="event"><div>

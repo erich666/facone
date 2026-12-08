@@ -57,7 +57,7 @@ to `DATES` and remove the `TBA` entry: subscribers get them automatically.
 
 ## Map
 
-**Show map** (next to "Show past events") opens a map with one dot per venue. Bigger
+**Show map** (below the series buttons) opens a map with one dot per venue. Bigger
 dots have more events, and a dot takes a series' color when only that series meets
 there. Clicking a dot lists its events, and each date jumps to that event below. The
 series buttons and "Show past events" filter the map too. Nothing for the map loads
