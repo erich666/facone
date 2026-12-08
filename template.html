@@ -68,6 +68,20 @@
   #calmenu a:hover { background: var(--soft); }
   #calmenu .note { padding: 6px 14px 2px; color: var(--muted); font-size: .78rem; border-top: 1px solid var(--line); margin-top: 4px; }
   .tba .event { --c: #a79a8c; grid-template-columns: 1fr; }
+  .event:target { box-shadow: 0 0 0 3px var(--accent); }
+
+  /* Map */
+  .tools-right { display: flex; align-items: center; gap: 14px; }
+  #mapbtn { padding: 5px 12px; font-size: .88rem; }
+  #mapbox { margin: 10px 0 4px; }
+  #mapbox[hidden] { display: none; }
+  .views { display: flex; gap: 8px; margin-bottom: 6px; }
+  .views button { padding: 4px 10px; font-size: .82rem; font-weight: 500; }
+  #map { height: 24rem; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+  .mapnote { color: var(--muted); font-size: .8rem; margin: 4px 0 0; }
+  .leaflet-popup-content { font: 13px/1.4 system-ui, sans-serif; }
+  .leaflet-popup-content .ev { display: block; margin: .4rem 0 0; }
+  .leaflet-popup-content a { color: var(--accent); }
 
   footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); margin-top: 40px; padding: 18px 0 40px; }
   @media (max-width: 520px) { h1 { font-size: 1.8rem; } .event { grid-template-columns: 50px 1fr; gap: 10px; } }
@@ -114,7 +128,16 @@
   <p class="hint" style="margin:-4px 0 10px">Click a series below to show only its events, then click others to add or remove them.</p>
   <div class="toolbar">
     <div class="filters" id="filters"></div>
-    <label class="toggle"><input type="checkbox" id="show-past"> Show past events</label>
+    <div class="tools-right">
+      <label class="toggle"><input type="checkbox" id="show-past"> Show past events</label>
+      <button type="button" class="btn" id="mapbtn" aria-expanded="false" aria-controls="mapbox">Show map</button>
+    </div>
+  </div>
+  <div id="mapbox" hidden>
+    <div class="views"><button type="button" class="btn" id="vBoston">Boston area</button>
+      <button type="button" class="btn" id="vAll">Everything</button></div>
+    <div id="map"></div>
+    <p class="mapnote">One dot per venue; bigger dots have more events, and a dot takes a series’ color when only that series meets there. Click a dot to see its events. The series buttons and “Show past events” filter the map too.</p>
   </div>
   <div id="list"></div>
 
@@ -127,7 +150,7 @@
     <p>Share this calendar: <a href="https://bit.ly/calfacone">bit.ly/calfacone</a> · Source code and how to update it: <a href="https://github.com/erich666/facone">github.com/erich666/facone</a></p>
     <p>An unofficial community calendar compiled from <a href="https://www.facone.org/programs-in-person-events.html">facone.org</a>. Schedules change; cancellations (weather, illness) are posted on each event’s page, so check there before you go. Last updated <span id="updated"></span>.</p>
     <p>You might also be interested in my <a href="https://erich666.github.io/folkstuff/">folk &amp; trad music calendar</a> for Somerville and Cambridge, or my <a href="https://erich666.github.io/boston_song_sessions/">Boston song sessions list</a> of pub sings and chantey sings.</p>
-    <p>This is a not-for-profit hobby project. The page has no ads, tracking, or analytics, and it collects and stores nothing about its visitors, not even in your own browser. (GitHub, which hosts it, keeps standard server logs.)</p>
+    <p>This is a not-for-profit hobby project. The page has no ads, tracking, or analytics, and it collects and stores nothing about its visitors, not even in your own browser. (GitHub, which hosts it, keeps standard server logs.) If you click “Show map”, your browser then loads the map images from OpenStreetMap.</p>
   </footer>
 </div>
 
@@ -257,7 +280,7 @@ $("show-past").onchange = render;
 function card(e) {
   const s = S[e.series], d = parseDate(e.date), past = e.end_date < today;
   const time = `${fmtTime(e.start)}–${fmtTime(e.end)}`;
-  return `<article class="event${past ? " past" : ""}" style="--c:${s.color}">
+  return `<article class="event${past ? " past" : ""}" id="ev-${esc(e.id)}" style="--c:${s.color}">
     <div class="date"><div class="dow">${d.toLocaleDateString("en-US", { weekday: "short" })}</div>
       <div class="day">${d.getDate()}</div><div class="mon">${d.toLocaleDateString("en-US", { month: "short" })}</div></div>
     <div><span class="tag">${esc(s.short)}</span>
@@ -269,9 +292,12 @@ function card(e) {
         <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.venue)}" target="_blank" rel="noopener">Map</a></div>
     </div></article>`;
 }
-function render() {
+function shown() {
   const showPast = $("show-past").checked;
-  const evs = DATA.events.filter(e => on.has(e.series) && (showPast || e.end_date >= today));
+  return DATA.events.filter(e => on.has(e.series) && (showPast || e.end_date >= today));
+}
+function render() {
+  const evs = shown();
   let html = "", month = "";
   for (const e of evs) {
     const m = parseDate(e.date).toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -279,7 +305,63 @@ function render() {
     html += card(e);
   }
   $("list").innerHTML = html || `<p class="empty">No upcoming events for this selection. FACONE usually posts the next season’s dates over the summer.</p>`;
+  drawMap(true);
 }
+
+/* ---- Map: Leaflet and OpenStreetMap load only after "Show map" is clicked ---- */
+let map = null, dots = {};
+function popup(venue) {
+  const groups = new Map();
+  for (const e of shown().filter(e => e.venue === venue)) {
+    const key = e.title + " · " + fmtTime(e.start) + "–" + fmtTime(e.end);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(e);
+  }
+  let h = "<b>" + esc(venue) + "</b>";
+  groups.forEach((evs, key) => {
+    h += '<span class="ev">' + esc(key) + "<br>" + evs.map(e => '<a href="#ev-' + esc(e.id) + '">' +
+      parseDate(e.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + "</a>").join(", ") + "</span>";
+  });
+  return h;
+}
+function drawMap(fit) {
+  if (!map) return;
+  const evs = shown(), pts = [];
+  for (const [venue, m] of Object.entries(dots)) {
+    const here = evs.filter(e => e.venue === venue);
+    if (!here.length) { m.remove(); continue; }
+    const series = new Set(here.map(e => e.series));
+    const color = series.size === 1 ? S[[...series][0]].color : "#2b2420";
+    m.setStyle({ color, fillColor: color }).setRadius(5 + 3 * Math.sqrt(here.length)).addTo(map);
+    pts.push(m.getLatLng());
+  }
+  if (fit && pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [25, 25], maxZoom: 14 });
+}
+function initMap() {
+  map = L.map("map");
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+  for (const [venue, p] of Object.entries(DATA.places))
+    dots[venue] = L.circleMarker([p.lat, p.lon], { weight: 1.5, fillOpacity: .55 }).bindPopup(() => popup(venue));
+  drawMap(true);
+}
+$("mapbtn").onclick = () => {
+  const box = $("mapbox"), show = box.hidden;
+  box.hidden = !show;
+  $("mapbtn").textContent = show ? "Hide map" : "Show map";
+  $("mapbtn").setAttribute("aria-expanded", show);
+  if (!show) return;
+  if (map) { map.invalidateSize(); drawMap(true); return; }
+  const css = document.createElement("link");
+  css.rel = "stylesheet"; css.href = "leaflet/leaflet.css";
+  document.head.appendChild(css);
+  const js = document.createElement("script");
+  js.src = "leaflet/leaflet.js"; js.onload = initMap;
+  js.onerror = () => { $("map").textContent = "Sorry, the map could not be loaded."; };
+  document.head.appendChild(js);
+};
+$("vAll").onclick = () => drawMap(true);
+$("vBoston").onclick = () => { if (map) map.fitBounds([[42.32, -71.40], [42.54, -71.04]]); };
 render();
 
 $("tba").innerHTML = DATA.tba.map(t => `<article class="event"><div>

@@ -1,0 +1,62 @@
+{
+ "12 Woodward Avenue, Berlin, MA": {
+  "lat": 42.381964,
+  "lon": -71.637186,
+  "approx": false,
+  "matched": "12 Woodward Avenue, Berlin, MA"
+ },
+ "365 Belmont Street, Belmont, MA": {
+  "lat": 42.377659,
+  "lon": -71.16702,
+  "approx": false,
+  "matched": "365 Belmont Street, Belmont, MA"
+ },
+ "50 Paul Revere Road, Arlington Heights, MA": {
+  "lat": 42.423477,
+  "lon": -71.18391,
+  "approx": false,
+  "matched": "50 Paul Revere Road, Arlington Heights, MA"
+ },
+ "Church of Our Saviour, Arlington, MA": {
+  "lat": 42.405531,
+  "lon": -71.139739,
+  "approx": false,
+  "matched": "Church of Our Saviour, Arlington, MA"
+ },
+ "Concord Scout House, 74 Walden Street, Concord, MA": {
+  "lat": 42.457895,
+  "lon": -71.34914,
+  "approx": false,
+  "matched": "74 Walden Street, Concord, MA"
+ },
+ "Copley Square, Boston, MA": {
+  "lat": 42.349984,
+  "lon": -71.076544,
+  "approx": false,
+  "matched": "Copley Square, Boston, MA"
+ },
+ "Dormition of the Virgin Mary Greek Orthodox Church, 29 Central Street, Somerville, MA": {
+  "lat": 42.385116,
+  "lon": -71.104846,
+  "approx": false,
+  "matched": "Dormition of the Virgin Mary Greek Orthodox Church, 29 Central Street, Somerville, MA"
+ },
+ "First Religious Society (Carlisle UU Church), 27 School Street, Carlisle, MA": {
+  "lat": 42.5282,
+  "lon": -71.349333,
+  "approx": false,
+  "matched": "First Religious Society, 27 School Street, Carlisle, MA"
+ },
+ "St. John's Episcopal Church, 74 Pleasant Street, Arlington, MA": {
+  "lat": 42.413703,
+  "lon": -71.154813,
+  "approx": false,
+  "matched": "74 Pleasant Street, Arlington, MA"
+ },
+ "United Parish in Coolidge Corner, 15 Marion Street, Brookline, MA": {
+  "lat": 42.340247,
+  "lon": -71.125797,
+  "approx": false,
+  "matched": "15 Marion Street, Brookline, MA"
+ }
+}

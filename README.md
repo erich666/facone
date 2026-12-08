@@ -21,6 +21,7 @@ place and lets people subscribe to everything, or just to the series they attend
 | `build.py` | Reads `events.py`, writes `site/`. |
 | `.github/workflows/publish.yml` | Runs `build.py` and publishes `site/` to GitHub Pages on every push to `main`. |
 | `watch.py`, `.github/workflows/watch.yml`, `watch/` | Daily check of FACONE's pages; see below. |
+| `geocode.py`, `geocache.json`, `leaflet/` | The map; see below. |
 | `site/` | The generated website (not stored in git): `index.html`, `facone.ics` (all events), and `facone-<series>.ics` (one feed per series). |
 
 ## Updating
@@ -53,6 +54,26 @@ still be added to `SERIES` with an empty list in `DATES`. Its feed is published 
 under Subscribe straight away, so people can subscribe early; give its `TBA` entry a
 `"series"` key to add a "Subscribe now" link there. When the dates are announced, add them
 to `DATES` and remove the `TBA` entry: subscribers get them automatically.
+
+## Map
+
+**Show map** (next to "Show past events") opens a map with one dot per venue. Bigger
+dots have more events, and a dot takes a series' color when only that series meets
+there. Clicking a dot lists its events, and each date jumps to that event below. The
+series buttons and "Show past events" filter the map too. Nothing for the map loads
+until someone clicks Show map; then the map images come from OpenStreetMap.
+
+- `build.py` finds each venue in `VENUES` (in `events.py`) on a map with `geocode.py`,
+  which asks OpenStreetMap's [Nominatim](https://nominatim.org/) and saves the answer in
+  `geocache.json`, so each venue is looked up only once. When you add a venue, run
+  `python build.py` on your machine, check its dot, and commit `geocache.json` with
+  `events.py`. (The GitHub build looks it up too, but can't save the result.)
+- To fix a misplaced dot, edit its `lat`/`lon` in `geocache.json` and add
+  `"manual": true`; to have a venue looked up again, delete its entry. A venue that
+  can't be found is stored as `null`, and the build prints a warning.
+- `leaflet/` is a copy of [Leaflet](https://leafletjs.com/) 1.9.4 (BSD 2-Clause
+  license, in `leaflet/LICENSE`), copied into `site/` by the build so the page doesn't
+  depend on another site for the map software.
 
 ## Noticing FACONE changes
 

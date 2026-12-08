@@ -6,6 +6,9 @@ Writes into ./site/:
   index.html          the calendar page
   facone.ics          every event (the main subscribable feed)
   facone-<series>.ics one feed per series (e.g. facone-friday.ics)
+  leaflet/            map software, loaded only when someone clicks "Show map"
+
+New venues are looked up on OpenStreetMap and saved in geocache.json (see geocode.py).
 
 Upload the whole site/ folder to any web host. The page works out its own
 feed URLs from wherever it is served, so nothing needs configuring.
@@ -13,7 +16,9 @@ feed URLs from wherever it is served, so nothing needs configuring.
 import datetime as dt
 import json
 import pathlib
+import shutil
 
+import geocode
 from events import DATES, PAUSED, SERIES, TBA, VENUES
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -151,8 +156,16 @@ def main():
         if f.name not in written:
             print(f"WARNING: site/{f.name} is no longer generated. If it was ever online, people may be "
                   f"subscribed to it: put the series back in SERIES and add it to PAUSED instead.")
+    # Map: one dot per venue, from saved coordinates (new venues are looked up once).
+    coords = geocode.locate(sorted(VENUES.values()))
+    places = {v: {"lat": c["lat"], "lon": c["lon"], "approx": c.get("approx", False)}
+              for v, c in coords.items() if c}
+    for v in sorted({e["venue"] for e in events} - places.keys()):
+        print(f"WARNING: no map location for {v!r}; see geocache.json")
+    shutil.copytree(ROOT / "leaflet", OUT / "leaflet", dirs_exist_ok=True)
     data = {
         "events": events,
+        "places": places,
         "series": {k: {f: v[f] for f in ("name", "short", "color", "url", "blurb")}
                    for k, v in SERIES.items() if k not in PAUSED},
         "tba": [dict(t, venue=VENUES[t["venue"]]) for t in TBA],
