@@ -22,6 +22,7 @@ place and lets people subscribe to everything, or just to the series they attend
 | `.github/workflows/publish.yml` | Runs `build.py` and publishes `site/` to GitHub Pages on every push to `main`. |
 | `watch.py`, `.github/workflows/watch.yml`, `watch/` | Daily check of FACONE's pages; see below. |
 | `geocode.py`, `geocache.json`, `leaflet/` | The map; see below. |
+| `icons/` | Tab and phone icons (FACONE's eight-pointed star, from [facone-org/facone-website](https://github.com/facone-org/facone-website)), copied into `site/`. |
 | `site/` | The generated website (not stored in git): `index.html`, `facone.ics` (all events), and `facone-<series>.ics` (one feed per series). |
 
 ## Updating

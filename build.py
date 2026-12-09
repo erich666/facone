@@ -7,6 +7,7 @@ Writes into ./site/:
   facone.ics          every event (the main subscribable feed)
   facone-<series>.ics one feed per series (e.g. facone-friday.ics)
   leaflet/            map software, loaded only when someone clicks "Show map"
+  favicon.*, apple-touch-icon.png   tab and phone icons, copied from icons/
 
 New venues are looked up on OpenStreetMap and saved in geocache.json (see geocode.py).
 
@@ -163,6 +164,8 @@ def main():
     for v in sorted({e["venue"] for e in events} - places.keys()):
         print(f"WARNING: no map location for {v!r}; see geocache.json")
     shutil.copytree(ROOT / "leaflet", OUT / "leaflet", dirs_exist_ok=True)
+    for icon in (ROOT / "icons").iterdir():  # tab and phone icons, served from the site root
+        shutil.copy2(icon, OUT / icon.name)
     data = {
         "events": events,
         "places": places,
